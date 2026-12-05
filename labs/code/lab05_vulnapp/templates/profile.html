@@ -5,6 +5,7 @@
 <form method="post">
   <p><label>ПІБ <input name="full_name" value="{{ user['full_name'] }}"></label></p>
   <p><label>Пошта <input name="email" value="{{ user['email'] }}"></label></p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <p><button type="submit">Зберегти</button></p>
 </form>
 {% endblock %}

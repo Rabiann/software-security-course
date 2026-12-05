@@ -23,8 +23,10 @@ import pickle  # noqa: S403 — навмисно вразливе, див. ма�
 import sqlite3
 import subprocess  # noqa: S404 — навмисно вразливе, див. маршрут /admin/ping
 import urllib.request
+import html
+import secrets
 
-from flask import Flask, g, redirect, render_template, request, session, url_for
+from flask import Flask, g, redirect, render_template, request, session, url_for, abort
 
 DB_PATH = os.environ.get("VULNAPP_DB", "/tmp/vulnapp.db")
 UPLOAD_DIR = "/app/storage"
@@ -70,14 +72,14 @@ def login():
     if request.method == "POST":
         login_name = request.form.get("login", "")
         password = request.form.get("password", "")
-        # ВРАЗЛИВІСТЬ 2 (CWE-89): SQL-ін'єкція через конкатенацію рядків.
+        # ВИПРАВЛЕНО: ВРАЗЛИВІСТЬ 2 (CWE-89): SQL-ін'єкція через конкатенацію рядків.
         # Обхід автентифікації: login = admin' --
         query = (
-            "SELECT * FROM users WHERE login = '" + login_name + "'"
-            " AND password_hash = '" + _weak_hash(password) + "'"
+            "SELECT * FROM users WHERE login = ?"
+            " AND password_hash = ?"
         )
         try:
-            row = db().execute(query).fetchone()
+            row = db().execute(query, (login_name, _weak_hash(password))).fetchone()
         except sqlite3.Error as exc:
             # ВРАЗЛИВІСТЬ 3 (CWE-209): текст помилки СУБД потрапляє користувачеві.
             return render_template("login.html", error=f"Помилка запиту: {exc}\nЗапит: {query}")
@@ -94,6 +96,10 @@ def logout():
     session.clear()
     return redirect(url_for("index"))
 
+def csrf_token():
+    if "csrf_token" not in session:
+        session['csrf_token'] = secrets.token_hex(16)
+    return session['csrf_token']
 
 def _weak_hash(password: str) -> str:
     """ВРАЗЛИВІСТЬ 4 (CWE-916): непридатна для паролів швидка хеш-функція без солі."""
@@ -118,7 +124,7 @@ def document(doc_id: int):
     if user is None:
         return redirect(url_for("login"))
     # ВРАЗЛИВІСТЬ 5 (CWE-639): пряме посилання на об'єкт без перевірки власника (IDOR).
-    row = db().execute("SELECT * FROM documents WHERE id = ?", (doc_id,)).fetchone()
+    row = db().execute("SELECT * FROM documents WHERE id = ? AND (owner_id = ? OR ? = 'admin')", (doc_id, user["id"], user["role"])).fetchone()
     if row is None:
         return "Документ не знайдено", 404
     comments = db().execute(
@@ -129,7 +135,7 @@ def document(doc_id: int):
 
 @app.route("/search")
 def search():
-    query = request.args.get("q", "")
+    query = html.escape(request.args.get("q", ""))
     rows = db().execute(
         "SELECT * FROM documents WHERE title LIKE ?", (f"%{query}%",)
     ).fetchall()
@@ -152,6 +158,7 @@ def comment(doc_id: int):
     db().commit()
     return redirect(url_for("document", doc_id=doc_id))
 
+app.jinja_env.globals["csrf_token"] = csrf_token
 
 @app.route("/profile", methods=["GET", "POST"])
 def profile():
@@ -159,6 +166,10 @@ def profile():
     if user is None:
         return redirect(url_for("login"))
     if request.method == "POST":
+        expected = session.get("csrf_token", "")
+        sent = request.form.get("csrf_token", "")
+        if not expected or not secrets.compare_digest(expected, sent):
+            abort(403)
         # ВРАЗЛИВІСТЬ 8 (CWE-352): зміна стану без синхронізованого токена (CSRF).
         db().execute(
             "UPDATE users SET full_name = ?, email = ? WHERE id = ?",
@@ -212,11 +223,13 @@ def prefs():
 
 @app.route("/admin/users")
 def admin_users():
+    user = current_user()
     # ВРАЗЛИВІСТЬ 12 (CWE-862): маршрут не перевіряє прав — доступний будь-кому,
     # хто знає адресу, зокрема неавтентифікованому відвідувачу.
-    rows = db().execute("SELECT id, login, full_name, email, role FROM users").fetchall()
-    return render_template("admin_users.html", user=current_user(), users=rows)
-
+    if (user is not None and user['role'] == 'admin'):
+        rows = db().execute("SELECT id, login, full_name, email, role FROM users").fetchall()
+        return render_template("admin_users.html", user=user, users=rows)
+    abort(403)
 
 @app.route("/admin/ping")
 def admin_ping():
