@@ -22,3 +22,10 @@ rules:
     message: subprocess із shell=True на змінних даних — ін'єкція команди ОС (CWE-78).
     patterns:
       - pattern: subprocess.run(..., shell=True, ...)
+
+  - id: python-sql-injection
+    languages: [python]
+    severity: WARNING
+    message: Виклик db.execute() лише з одним аргументом, можливий ризик SQL інʼєкції (CWE-89).
+    patterns:
+      - pattern: db().execute($Q)

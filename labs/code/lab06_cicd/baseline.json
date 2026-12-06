@@ -1,0 +1,1305 @@
+{
+    "errors": [],
+    "interfile_languages_used": [],
+    "paths": {
+        "scanned": [
+            "target/app.py",
+            "target/internal.py",
+            "target/seed.py"
+        ]
+    },
+    "results": [
+        {
+            "check_id": "python.flask.security.injection.tainted-sql-string.tainted-sql-string",
+            "end": {
+                "col": 10,
+                "line": 79,
+                "offset": 3543
+            },
+            "extra": {
+                "dataflow_trace": {
+                    "intermediate_vars": [
+                        {
+                            "content": "login_name",
+                            "location": {
+                                "end": {
+                                    "col": 19,
+                                    "line": 72,
+                                    "offset": 3112
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 9,
+                                    "line": 72,
+                                    "offset": 3102
+                                }
+                            }
+                        }
+                    ],
+                    "taint_sink": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 66,
+                                    "line": 78,
+                                    "offset": 3533
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 13,
+                                    "line": 77,
+                                    "offset": 3411
+                                }
+                            },
+                            "\"SELECT * FROM users WHERE login = '\" + login_name + \"'\"\n            \" AND password_hash = '\" + _weak_hash(password) + \"'\""
+                        ]
+                    ],
+                    "taint_source": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 34,
+                                    "line": 72,
+                                    "offset": 3127
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 22,
+                                    "line": 72,
+                                    "offset": 3115
+                                }
+                            },
+                            "request.form"
+                        ]
+                    ]
+                },
+                "engine_kind": "OSS",
+                "fingerprint": "d3601187bf04c11cd4a56d46d1c45144cba94fa14467975bf6b531c7ff5be2a16c1d50eb15d47a210ee72523ef9607f95fbaa992117c6167701edc142f15d050_0",
+                "is_ignored": false,
+                "lines": "        query = (\n            \"SELECT * FROM users WHERE login = '\" + login_name + \"'\"\n            \" AND password_hash = '\" + _weak_hash(password) + \"'\"\n        )",
+                "message": "Detected user input used to manually construct a SQL string. This is usually bad practice because manual construction could accidentally result in a SQL injection. An attacker could use a SQL injection to steal or modify contents of the database. Instead, use a parameterized query which is available by default in most database engines. Alternatively, consider using an object-relational mapper (ORM) such as SQLAlchemy which will protect your queries.",
+                "metadata": {
+                    "category": "security",
+                    "confidence": "MEDIUM",
+                    "cwe": [
+                        "CWE-704: Incorrect Type Conversion or Cast"
+                    ],
+                    "impact": "MEDIUM",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "MEDIUM",
+                    "owasp": [
+                        "A01:2017 - Injection",
+                        "A03:2021 - Injection",
+                        "A05:2025 - Injection"
+                    ],
+                    "references": [
+                        "https://docs.sqlalchemy.org/en/14/core/tutorial.html#using-textual-sql",
+                        "https://www.tutorialspoint.com/sqlalchemy/sqlalchemy_quick_guide.htm",
+                        "https://docs.sqlalchemy.org/en/14/core/tutorial.html#using-more-specific-text-with-table-expression-literal-column-and-expression-column"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.flask.security.injection.tainted-sql-string.tainted-sql-string",
+                            "r_id": 14702,
+                            "rule_id": "YGUDKQ",
+                            "rv_id": 1409402,
+                            "url": "https://semgrep.dev/playground/r/A8TEvb4/python.flask.security.injection.tainted-sql-string.tainted-sql-string",
+                            "version_id": "A8TEvb4"
+                        }
+                    },
+                    "shortlink": "https://sg.run/JxZj",
+                    "source": "https://semgrep.dev/r/python.flask.security.injection.tainted-sql-string.tainted-sql-string",
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "technology": [
+                        "sqlalchemy",
+                        "flask"
+                    ],
+                    "vulnerability_class": [
+                        "Improper Validation"
+                    ]
+                },
+                "metavars": {
+                    "$1": {
+                        "abstract_content": "SELECT",
+                        "end": {
+                            "col": 7,
+                            "line": 1,
+                            "offset": 6
+                        },
+                        "start": {
+                            "col": 1,
+                            "line": 1,
+                            "offset": 0
+                        }
+                    },
+                    "$ANYTHING": {
+                        "abstract_content": "form",
+                        "end": {
+                            "col": 34,
+                            "line": 72,
+                            "offset": 3127
+                        },
+                        "start": {
+                            "col": 30,
+                            "line": 72,
+                            "offset": 3123
+                        }
+                    },
+                    "$SQLSTR": {
+                        "abstract_content": "SELECT * FROM users WHERE login = '",
+                        "end": {
+                            "col": 49,
+                            "line": 77,
+                            "offset": 3447
+                        },
+                        "start": {
+                            "col": 14,
+                            "line": 77,
+                            "offset": 3412
+                        }
+                    }
+                },
+                "severity": "ERROR",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 17,
+                "line": 76,
+                "offset": 3397
+            }
+        },
+        {
+            "check_id": "rules.python-sql-injection",
+            "end": {
+                "col": 38,
+                "line": 81,
+                "offset": 3594
+            },
+            "extra": {
+                "engine_kind": "OSS",
+                "fingerprint": "1b536853b95a336e1e3266a6632cfa8e68fb53241fd497db545b3fd97b9164ad65b3495aba10c60a1687ec55f36920eaf32ecdd4507468e9ea6d6d45706be64f_0",
+                "is_ignored": false,
+                "lines": "            row = db().execute(query).fetchone()",
+                "message": "\u0412\u0438\u043a\u043b\u0438\u043a db.execute() \u043b\u0438\u0448\u0435 \u0437 \u043e\u0434\u043d\u0438\u043c \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u043c, \u043c\u043e\u0436\u043b\u0438\u0432\u0438\u0439 \u0440\u0438\u0437\u0438\u043a SQL \u0456\u043d\u02bc\u0454\u043a\u0446\u0456\u0457 (CWE-89).",
+                "metadata": {},
+                "metavars": {
+                    "$Q": {
+                        "abstract_content": "query",
+                        "end": {
+                            "col": 37,
+                            "line": 81,
+                            "offset": 3593
+                        },
+                        "propagated_value": {
+                            "svalue_abstract_content": "\"SELECT * FROM users WHERE login = '\"+login_name+\"'\"\" AND password_hash = '\"+_weak_hash(password)+\"'\"",
+                            "svalue_end": {
+                                "col": 10,
+                                "line": 79,
+                                "offset": 3543
+                            },
+                            "svalue_start": {
+                                "col": 17,
+                                "line": 76,
+                                "offset": 3397
+                            }
+                        },
+                        "start": {
+                            "col": 32,
+                            "line": 81,
+                            "offset": 3588
+                        }
+                    }
+                },
+                "severity": "WARNING",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 19,
+                "line": 81,
+                "offset": 3575
+            }
+        },
+        {
+            "check_id": "rules.python-sql-injection",
+            "end": {
+                "col": 79,
+                "line": 218,
+                "offset": 9887
+            },
+            "extra": {
+                "engine_kind": "OSS",
+                "fingerprint": "c46a266c62f89e86f19401c49b981ee6aef5cc4188e0fdc2207b8e30e7f76db2018e54cda1ca602a6ce975e9e4be3db8181bc056aaddba700698fc931f009714_0",
+                "is_ignored": false,
+                "lines": "    rows = db().execute(\"SELECT id, login, full_name, email, role FROM users\").fetchall()",
+                "message": "\u0412\u0438\u043a\u043b\u0438\u043a db.execute() \u043b\u0438\u0448\u0435 \u0437 \u043e\u0434\u043d\u0438\u043c \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u043c, \u043c\u043e\u0436\u043b\u0438\u0432\u0438\u0439 \u0440\u0438\u0437\u0438\u043a SQL \u0456\u043d\u02bc\u0454\u043a\u0446\u0456\u0457 (CWE-89).",
+                "metadata": {},
+                "metavars": {
+                    "$Q": {
+                        "abstract_content": "\"SELECT id, login, full_name, email, role FROM users\"",
+                        "end": {
+                            "col": 78,
+                            "line": 218,
+                            "offset": 9886
+                        },
+                        "start": {
+                            "col": 25,
+                            "line": 218,
+                            "offset": 9833
+                        }
+                    }
+                },
+                "severity": "WARNING",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 12,
+                "line": 218,
+                "offset": 9820
+            }
+        },
+        {
+            "check_id": "python.flask.security.injection.subprocess-injection.subprocess-injection",
+            "end": {
+                "col": 6,
+                "line": 228,
+                "offset": 10314
+            },
+            "extra": {
+                "dataflow_trace": {
+                    "intermediate_vars": [
+                        {
+                            "content": "host",
+                            "location": {
+                                "end": {
+                                    "col": 9,
+                                    "line": 224,
+                                    "offset": 10033
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 224,
+                                    "offset": 10029
+                                }
+                            }
+                        }
+                    ],
+                    "taint_sink": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 6,
+                                    "line": 228,
+                                    "offset": 10314
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 11,
+                                    "line": 226,
+                                    "offset": 10196
+                                }
+                            },
+                            "subprocess.run(  # noqa: S602\n        f\"ping -c 1 {host}\", shell=True, capture_output=True, text=True, timeout=5\n    )"
+                        ]
+                    ],
+                    "taint_source": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 49,
+                                    "line": 224,
+                                    "offset": 10073
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 12,
+                                    "line": 224,
+                                    "offset": 10036
+                                }
+                            },
+                            "request.args.get(\"host\", \"127.0.0.1\")"
+                        ]
+                    ]
+                },
+                "engine_kind": "OSS",
+                "fingerprint": "ce0fafaa085a972f58b9f638366dd737b6f372e279101a9f5156259bb22d9a81c8f1e1ff136b1957ebab87baa6256b7a657771bfd46e3919a6e43987091d8947_0",
+                "is_ignored": false,
+                "lines": "    out = subprocess.run(  # noqa: S602\n        f\"ping -c 1 {host}\", shell=True, capture_output=True, text=True, timeout=5\n    )",
+                "message": "Detected user input entering a `subprocess` call unsafely. This could result in a command injection vulnerability. An attacker could use this vulnerability to execute arbitrary commands on the host, which allows them to download malware, scan sensitive data, or run any command they wish on the server. Do not let users choose the command to run. In general, prefer to use Python API versions of system commands. If you must use subprocess, use a dictionary to allowlist a set of commands.",
+                "metadata": {
+                    "category": "security",
+                    "confidence": "HIGH",
+                    "cwe": [
+                        "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+                    ],
+                    "cwe2021-top25": true,
+                    "cwe2022-top25": true,
+                    "impact": "MEDIUM",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "HIGH",
+                    "owasp": [
+                        "A01:2017 - Injection",
+                        "A03:2021 - Injection",
+                        "A05:2025 - Injection"
+                    ],
+                    "references": [
+                        "https://semgrep.dev/docs/cheat-sheets/python-command-injection/"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.flask.security.injection.subprocess-injection.subprocess-injection",
+                            "r_id": 31147,
+                            "rule_id": "8GU3qp",
+                            "rv_id": 1263433,
+                            "url": "https://semgrep.dev/playground/r/bZT53gQ/python.flask.security.injection.subprocess-injection.subprocess-injection",
+                            "version_id": "bZT53gQ"
+                        }
+                    },
+                    "shortlink": "https://sg.run/5gW3",
+                    "source": "https://semgrep.dev/r/python.flask.security.injection.subprocess-injection.subprocess-injection",
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "technology": [
+                        "flask"
+                    ],
+                    "vulnerability_class": [
+                        "Command Injection"
+                    ]
+                },
+                "metavars": {
+                    "$FUNC": {
+                        "abstract_content": "run",
+                        "end": {
+                            "col": 25,
+                            "line": 226,
+                            "offset": 10210
+                        },
+                        "start": {
+                            "col": 22,
+                            "line": 226,
+                            "offset": 10207
+                        }
+                    }
+                },
+                "severity": "ERROR",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 11,
+                "line": 226,
+                "offset": 10196
+            }
+        },
+        {
+            "check_id": "rules.python-subprocess-shell-true",
+            "end": {
+                "col": 6,
+                "line": 228,
+                "offset": 10314
+            },
+            "extra": {
+                "engine_kind": "OSS",
+                "fingerprint": "f80745110ac0c1d8dcf8cfa06af547f34af81a01105792da7a592e24d6ccbac48497a6ad8201a891564b27eee6bacfd640b98c63bddae562169d2b5d4261a214_0",
+                "is_ignored": false,
+                "lines": "    out = subprocess.run(  # noqa: S602\n        f\"ping -c 1 {host}\", shell=True, capture_output=True, text=True, timeout=5\n    )",
+                "message": "subprocess \u0456\u0437 shell=True \u043d\u0430 \u0437\u043c\u0456\u043d\u043d\u0438\u0445 \u0434\u0430\u043d\u0438\u0445 \u2014 \u0456\u043d'\u0454\u043a\u0446\u0456\u044f \u043a\u043e\u043c\u0430\u043d\u0434\u0438 \u041e\u0421 (CWE-78).",
+                "metadata": {},
+                "metavars": {},
+                "severity": "ERROR",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 11,
+                "line": 226,
+                "offset": 10196
+            }
+        },
+        {
+            "check_id": "python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+            "end": {
+                "col": 28,
+                "line": 227,
+                "offset": 10253
+            },
+            "extra": {
+                "dataflow_trace": {
+                    "intermediate_vars": [
+                        {
+                            "content": "host",
+                            "location": {
+                                "end": {
+                                    "col": 9,
+                                    "line": 224,
+                                    "offset": 10033
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 224,
+                                    "offset": 10029
+                                }
+                            }
+                        }
+                    ],
+                    "taint_sink": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 28,
+                                    "line": 227,
+                                    "offset": 10253
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 9,
+                                    "line": 227,
+                                    "offset": 10234
+                                }
+                            },
+                            "f\"ping -c 1 {host}\""
+                        ]
+                    ],
+                    "taint_source": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 49,
+                                    "line": 224,
+                                    "offset": 10073
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 12,
+                                    "line": 224,
+                                    "offset": 10036
+                                }
+                            },
+                            "request.args.get(\"host\", \"127.0.0.1\")"
+                        ]
+                    ]
+                },
+                "engine_kind": "OSS",
+                "fingerprint": "375855e153f68a8816f13e9085a4b90000830cf19f8bb4ed80cb5d3fb3356824794b190cec612d384c7d59eecff40f20f8e6b2d9e628a34012a5b6ae8eb85b87_0",
+                "is_ignored": false,
+                "lines": "        f\"ping -c 1 {host}\", shell=True, capture_output=True, text=True, timeout=5",
+                "message": "Detected subprocess function 'run' with user controlled data. A malicious actor could leverage this to perform command injection. You may consider using 'shlex.escape()'.",
+                "metadata": {
+                    "asvs": {
+                        "control_id": "5.3.8 OS Command Injection",
+                        "control_url": "https://github.com/OWASP/ASVS/blob/master/4.0/en/0x13-V5-Validation-Sanitization-Encoding.md#v53-output-encoding-and-injection-prevention-requirements",
+                        "section": "V5: Validation, Sanitization and Encoding Verification Requirements",
+                        "version": "4"
+                    },
+                    "category": "security",
+                    "confidence": "MEDIUM",
+                    "cwe": [
+                        "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+                    ],
+                    "cwe2021-top25": true,
+                    "cwe2022-top25": true,
+                    "impact": "HIGH",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "MEDIUM",
+                    "owasp": [
+                        "A01:2017 - Injection",
+                        "A03:2021 - Injection",
+                        "A05:2025 - Injection"
+                    ],
+                    "references": [
+                        "https://stackoverflow.com/questions/3172470/actual-meaning-of-shell-true-in-subprocess",
+                        "https://docs.python.org/3/library/subprocess.html",
+                        "https://docs.python.org/3/library/shlex.html",
+                        "https://semgrep.dev/docs/cheat-sheets/python-command-injection/"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+                            "r_id": 27271,
+                            "rule_id": "JDUz3R",
+                            "rv_id": 1263526,
+                            "url": "https://semgrep.dev/playground/r/pZT038J/python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+                            "version_id": "pZT038J"
+                        }
+                    },
+                    "shortlink": "https://sg.run/NWxp",
+                    "source": "https://semgrep.dev/r/python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "technology": [
+                        "python"
+                    ],
+                    "vulnerability_class": [
+                        "Command Injection"
+                    ]
+                },
+                "metavars": {
+                    "$CMD": {
+                        "abstract_content": "f\"ping -c 1 {host}\"",
+                        "end": {
+                            "col": 28,
+                            "line": 227,
+                            "offset": 10253
+                        },
+                        "start": {
+                            "col": 9,
+                            "line": 227,
+                            "offset": 10234
+                        }
+                    },
+                    "$FUNC": {
+                        "abstract_content": "run",
+                        "end": {
+                            "col": 25,
+                            "line": 226,
+                            "offset": 10210
+                        },
+                        "start": {
+                            "col": 22,
+                            "line": 226,
+                            "offset": 10207
+                        }
+                    }
+                },
+                "severity": "ERROR",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 9,
+                "line": 227,
+                "offset": 10234
+            }
+        },
+        {
+            "check_id": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+            "end": {
+                "col": 40,
+                "line": 227,
+                "offset": 10265
+            },
+            "extra": {
+                "engine_kind": "OSS",
+                "fingerprint": "cae09088ac528cb0c4744fe9e7cba66557c5bfeb430e0960bc47065fc5d57d2ca6ca3735b55ed44c58c32fac17f073cee615e71f524f4563c69ffc098fdb1fb5_0",
+                "fix": "False",
+                "is_ignored": false,
+                "lines": "        f\"ping -c 1 {host}\", shell=True, capture_output=True, text=True, timeout=5",
+                "message": "Found 'subprocess' function 'run' with 'shell=True'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use 'shell=False' instead.",
+                "metadata": {
+                    "category": "security",
+                    "confidence": "MEDIUM",
+                    "cwe": [
+                        "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+                    ],
+                    "cwe2021-top25": true,
+                    "cwe2022-top25": true,
+                    "impact": "LOW",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "HIGH",
+                    "owasp": [
+                        "A01:2017 - Injection",
+                        "A03:2021 - Injection",
+                        "A05:2025 - Injection"
+                    ],
+                    "references": [
+                        "https://stackoverflow.com/questions/3172470/actual-meaning-of-shell-true-in-subprocess",
+                        "https://docs.python.org/3/library/subprocess.html"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+                            "r_id": 9646,
+                            "rule_id": "DbUpz2",
+                            "rv_id": 1263518,
+                            "url": "https://semgrep.dev/playground/r/0bTKzDK/python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+                            "version_id": "0bTKzDK"
+                        }
+                    },
+                    "shortlink": "https://sg.run/J92w",
+                    "source": "https://semgrep.dev/r/python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+                    "source-rule-url": "https://bandit.readthedocs.io/en/latest/plugins/b602_subprocess_popen_with_shell_equals_true.html",
+                    "subcategory": [
+                        "secure default"
+                    ],
+                    "technology": [
+                        "python"
+                    ],
+                    "vulnerability_class": [
+                        "Command Injection"
+                    ]
+                },
+                "metavars": {
+                    "$FUNC": {
+                        "abstract_content": "run",
+                        "end": {
+                            "col": 25,
+                            "line": 226,
+                            "offset": 10210
+                        },
+                        "start": {
+                            "col": 22,
+                            "line": 226,
+                            "offset": 10207
+                        }
+                    },
+                    "$TRUE": {
+                        "abstract_content": "True",
+                        "end": {
+                            "col": 40,
+                            "line": 227,
+                            "offset": 10265
+                        },
+                        "start": {
+                            "col": 36,
+                            "line": 227,
+                            "offset": 10261
+                        }
+                    }
+                },
+                "severity": "ERROR",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 36,
+                "line": 227,
+                "offset": 10261
+            }
+        },
+        {
+            "check_id": "python.flask.security.audit.directly-returned-format-string.directly-returned-format-string",
+            "end": {
+                "col": 50,
+                "line": 229,
+                "offset": 10364
+            },
+            "extra": {
+                "dataflow_trace": {
+                    "intermediate_vars": [
+                        {
+                            "content": "host",
+                            "location": {
+                                "end": {
+                                    "col": 9,
+                                    "line": 224,
+                                    "offset": 10033
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 224,
+                                    "offset": 10029
+                                }
+                            }
+                        },
+                        {
+                            "content": "out",
+                            "location": {
+                                "end": {
+                                    "col": 8,
+                                    "line": 226,
+                                    "offset": 10193
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 226,
+                                    "offset": 10190
+                                }
+                            }
+                        }
+                    ],
+                    "taint_sink": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 50,
+                                    "line": 229,
+                                    "offset": 10364
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 229,
+                                    "offset": 10319
+                                }
+                            },
+                            "return f\"<pre>{out.stdout}{out.stderr}</pre>\""
+                        ]
+                    ],
+                    "taint_source": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 49,
+                                    "line": 224,
+                                    "offset": 10073
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 12,
+                                    "line": 224,
+                                    "offset": 10036
+                                }
+                            },
+                            "request.args.get(\"host\", \"127.0.0.1\")"
+                        ]
+                    ]
+                },
+                "engine_kind": "OSS",
+                "fingerprint": "8962c4a9dfe9a4d281aad96e58779976f50ae9cc917db4fe9afd0ac01886e43306c1fbbb4791c8eca2b97d18a530619ff7c445c4411b8fe8d21f5e948d78d7a3_0",
+                "is_ignored": false,
+                "lines": "    return f\"<pre>{out.stdout}{out.stderr}</pre>\"",
+                "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+                "metadata": {
+                    "category": "security",
+                    "confidence": "MEDIUM",
+                    "cwe": [
+                        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+                    ],
+                    "cwe2021-top25": true,
+                    "cwe2022-top25": true,
+                    "impact": "MEDIUM",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "HIGH",
+                    "owasp": [
+                        "A07:2017 - Cross-Site Scripting (XSS)",
+                        "A03:2021 - Injection",
+                        "A05:2025 - Injection"
+                    ],
+                    "references": [
+                        "https://owasp.org/Top10/A03_2021-Injection"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.flask.security.audit.directly-returned-format-string.directly-returned-format-string",
+                            "r_id": 9535,
+                            "rule_id": "QrUz49",
+                            "rv_id": 1263416,
+                            "url": "https://semgrep.dev/playground/r/WrTqKAz/python.flask.security.audit.directly-returned-format-string.directly-returned-format-string",
+                            "version_id": "WrTqKAz"
+                        }
+                    },
+                    "shortlink": "https://sg.run/Zv6o",
+                    "source": "https://semgrep.dev/r/python.flask.security.audit.directly-returned-format-string.directly-returned-format-string",
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "technology": [
+                        "flask"
+                    ],
+                    "vulnerability_class": [
+                        "Cross-Site-Scripting (XSS)"
+                    ]
+                },
+                "metavars": {
+                    "$FUNC": {
+                        "abstract_content": "args",
+                        "end": {
+                            "col": 24,
+                            "line": 224,
+                            "offset": 10048
+                        },
+                        "start": {
+                            "col": 20,
+                            "line": 224,
+                            "offset": 10044
+                        }
+                    }
+                },
+                "severity": "WARNING",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 5,
+                "line": 229,
+                "offset": 10319
+            }
+        },
+        {
+            "check_id": "python.django.security.injection.raw-html-format.raw-html-format",
+            "end": {
+                "col": 50,
+                "line": 229,
+                "offset": 10364
+            },
+            "extra": {
+                "dataflow_trace": {
+                    "intermediate_vars": [
+                        {
+                            "content": "host",
+                            "location": {
+                                "end": {
+                                    "col": 9,
+                                    "line": 224,
+                                    "offset": 10033
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 224,
+                                    "offset": 10029
+                                }
+                            }
+                        },
+                        {
+                            "content": "out",
+                            "location": {
+                                "end": {
+                                    "col": 8,
+                                    "line": 226,
+                                    "offset": 10193
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 226,
+                                    "offset": 10190
+                                }
+                            }
+                        }
+                    ],
+                    "taint_sink": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 50,
+                                    "line": 229,
+                                    "offset": 10364
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 12,
+                                    "line": 229,
+                                    "offset": 10326
+                                }
+                            },
+                            "f\"<pre>{out.stdout}{out.stderr}</pre>\""
+                        ]
+                    ],
+                    "taint_source": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 24,
+                                    "line": 224,
+                                    "offset": 10048
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 12,
+                                    "line": 224,
+                                    "offset": 10036
+                                }
+                            },
+                            "request.args"
+                        ]
+                    ]
+                },
+                "engine_kind": "OSS",
+                "fingerprint": "6f60dde02c5138045376aba8e995f3b5c7a919292b1f9a84fc2e249d8c51eca15d58225f4be05845a3edbfdee59149c534262eba9baf28285daa62d0217e8f9c_0",
+                "is_ignored": false,
+                "lines": "    return f\"<pre>{out.stdout}{out.stderr}</pre>\"",
+                "message": "Detected user input flowing into a manually constructed HTML string. You may be accidentally bypassing secure methods of rendering HTML by manually constructing HTML and this could create a cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure this is safe, check that the HTML is rendered safely. Otherwise, use templates (`django.shortcuts.render`) which will safely render HTML instead.",
+                "metadata": {
+                    "category": "security",
+                    "confidence": "MEDIUM",
+                    "cwe": [
+                        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+                    ],
+                    "cwe2021-top25": true,
+                    "cwe2022-top25": true,
+                    "impact": "MEDIUM",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "HIGH",
+                    "owasp": [
+                        "A07:2017 - Cross-Site Scripting (XSS)",
+                        "A03:2021 - Injection",
+                        "A05:2025 - Injection"
+                    ],
+                    "references": [
+                        "https://docs.djangoproject.com/en/3.2/topics/http/shortcuts/#render",
+                        "https://docs.djangoproject.com/en/3.2/topics/security/#cross-site-scripting-xss-protection"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.django.security.injection.raw-html-format.raw-html-format",
+                            "r_id": 14360,
+                            "rule_id": "2ZUPER",
+                            "rv_id": 1263397,
+                            "url": "https://semgrep.dev/playground/r/5PTo100/python.django.security.injection.raw-html-format.raw-html-format",
+                            "version_id": "5PTo100"
+                        }
+                    },
+                    "shortlink": "https://sg.run/oYj1",
+                    "source": "https://semgrep.dev/r/python.django.security.injection.raw-html-format.raw-html-format",
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "technology": [
+                        "django"
+                    ],
+                    "vulnerability_class": [
+                        "Cross-Site-Scripting (XSS)"
+                    ]
+                },
+                "metavars": {
+                    "$ANYTHING": {
+                        "abstract_content": "args",
+                        "end": {
+                            "col": 24,
+                            "line": 224,
+                            "offset": 10048
+                        },
+                        "start": {
+                            "col": 20,
+                            "line": 224,
+                            "offset": 10044
+                        }
+                    },
+                    "$HTMLSTR": {
+                        "abstract_content": "<pre>",
+                        "end": {
+                            "col": 19,
+                            "line": 229,
+                            "offset": 10333
+                        },
+                        "start": {
+                            "col": 14,
+                            "line": 229,
+                            "offset": 10328
+                        }
+                    }
+                },
+                "severity": "WARNING",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 12,
+                "line": 229,
+                "offset": 10326
+            }
+        },
+        {
+            "check_id": "python.flask.security.injection.raw-html-concat.raw-html-format",
+            "end": {
+                "col": 50,
+                "line": 229,
+                "offset": 10364
+            },
+            "extra": {
+                "dataflow_trace": {
+                    "intermediate_vars": [
+                        {
+                            "content": "host",
+                            "location": {
+                                "end": {
+                                    "col": 9,
+                                    "line": 224,
+                                    "offset": 10033
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 224,
+                                    "offset": 10029
+                                }
+                            }
+                        },
+                        {
+                            "content": "out",
+                            "location": {
+                                "end": {
+                                    "col": 8,
+                                    "line": 226,
+                                    "offset": 10193
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 5,
+                                    "line": 226,
+                                    "offset": 10190
+                                }
+                            }
+                        }
+                    ],
+                    "taint_sink": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 50,
+                                    "line": 229,
+                                    "offset": 10364
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 12,
+                                    "line": 229,
+                                    "offset": 10326
+                                }
+                            },
+                            "f\"<pre>{out.stdout}{out.stderr}</pre>\""
+                        ]
+                    ],
+                    "taint_source": [
+                        "CliLoc",
+                        [
+                            {
+                                "end": {
+                                    "col": 24,
+                                    "line": 224,
+                                    "offset": 10048
+                                },
+                                "path": "target/app.py",
+                                "start": {
+                                    "col": 12,
+                                    "line": 224,
+                                    "offset": 10036
+                                }
+                            },
+                            "request.args"
+                        ]
+                    ]
+                },
+                "engine_kind": "OSS",
+                "fingerprint": "121ac20ff940acfe6096f8c1911dbd177bcb52dbd1310e330d51ab8383747750ac4aa2193ba9bd800f1441a8387643fd7cd0563027bb521c99a29b9a2e7f04e6_0",
+                "is_ignored": false,
+                "lines": "    return f\"<pre>{out.stdout}{out.stderr}</pre>\"",
+                "message": "Detected user input flowing into a manually constructed HTML string. You may be accidentally bypassing secure methods of rendering HTML by manually constructing HTML and this could create a cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure this is safe, check that the HTML is rendered safely. Otherwise, use templates (`flask.render_template`) which will safely render HTML instead.",
+                "metadata": {
+                    "category": "security",
+                    "confidence": "MEDIUM",
+                    "cwe": [
+                        "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+                    ],
+                    "cwe2021-top25": true,
+                    "cwe2022-top25": true,
+                    "impact": "MEDIUM",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "MEDIUM",
+                    "owasp": [
+                        "A07:2017 - Cross-Site Scripting (XSS)",
+                        "A03:2021 - Injection",
+                        "A05:2025 - Injection"
+                    ],
+                    "references": [
+                        "https://flask.palletsprojects.com/en/2.0.x/security/#cross-site-scripting-xss"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.flask.security.injection.raw-html-concat.raw-html-format",
+                            "r_id": 14389,
+                            "rule_id": "GdUrJv",
+                            "rv_id": 1409401,
+                            "url": "https://semgrep.dev/playground/r/RGTEN1l/python.flask.security.injection.raw-html-concat.raw-html-format",
+                            "version_id": "RGTEN1l"
+                        }
+                    },
+                    "shortlink": "https://sg.run/Pb7e",
+                    "source": "https://semgrep.dev/r/python.flask.security.injection.raw-html-concat.raw-html-format",
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "technology": [
+                        "flask"
+                    ],
+                    "vulnerability_class": [
+                        "Cross-Site-Scripting (XSS)"
+                    ]
+                },
+                "metavars": {
+                    "$ANYTHING": {
+                        "abstract_content": "args",
+                        "end": {
+                            "col": 24,
+                            "line": 224,
+                            "offset": 10048
+                        },
+                        "start": {
+                            "col": 20,
+                            "line": 224,
+                            "offset": 10044
+                        }
+                    },
+                    "$HTMLSTR": {
+                        "abstract_content": "<pre>",
+                        "end": {
+                            "col": 19,
+                            "line": 229,
+                            "offset": 10333
+                        },
+                        "start": {
+                            "col": 14,
+                            "line": 229,
+                            "offset": 10328
+                        }
+                    }
+                },
+                "severity": "WARNING",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 12,
+                "line": 229,
+                "offset": 10326
+            }
+        },
+        {
+            "check_id": "python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+            "end": {
+                "col": 52,
+                "line": 238,
+                "offset": 10720
+            },
+            "extra": {
+                "engine_kind": "OSS",
+                "fingerprint": "dfc0c87ac789c2ad2fe2eac8d7f8307ca6aff80a5ecc1cde9fa9e62e0df22d03b7516e13c55cd62d30cafb05ea05bb4b7cb027a7601e4d87be689ea50c5c34f4_0",
+                "is_ignored": false,
+                "lines": "    app.run(host=\"0.0.0.0\", port=5000, debug=False)  # noqa: S104",
+                "message": "Running flask app with host 0.0.0.0 could expose the server publicly.",
+                "metadata": {
+                    "category": "security",
+                    "confidence": "HIGH",
+                    "cwe": [
+                        "CWE-668: Exposure of Resource to Wrong Sphere"
+                    ],
+                    "impact": "MEDIUM",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "HIGH",
+                    "owasp": [
+                        "A01:2021 - Broken Access Control",
+                        "A01:2025 - Broken Access Control"
+                    ],
+                    "references": [
+                        "https://owasp.org/Top10/A01_2021-Broken_Access_Control"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+                            "r_id": 9532,
+                            "rule_id": "L1Uy1n",
+                            "rv_id": 1263414,
+                            "url": "https://semgrep.dev/playground/r/BjTkZOY/python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+                            "version_id": "BjTkZOY"
+                        }
+                    },
+                    "shortlink": "https://sg.run/eLby",
+                    "source": "https://semgrep.dev/r/python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "technology": [
+                        "flask"
+                    ],
+                    "vulnerability_class": [
+                        "Other"
+                    ]
+                },
+                "metavars": {},
+                "severity": "WARNING",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/app.py",
+            "start": {
+                "col": 5,
+                "line": 238,
+                "offset": 10673
+            }
+        },
+        {
+            "check_id": "python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+            "end": {
+                "col": 39,
+                "line": 31,
+                "offset": 916
+            },
+            "extra": {
+                "engine_kind": "OSS",
+                "fingerprint": "ff676fbd5f38d921090373ae4ec857cec0252352dd8d86cea4d839ccf12d0d35b87fbbc0bcc0efbfd01df15837f6d2bf67f4d1252d1614d57709d4d46f81da09_0",
+                "is_ignored": false,
+                "lines": "    app.run(host=\"0.0.0.0\", port=5001)",
+                "message": "Running flask app with host 0.0.0.0 could expose the server publicly.",
+                "metadata": {
+                    "category": "security",
+                    "confidence": "HIGH",
+                    "cwe": [
+                        "CWE-668: Exposure of Resource to Wrong Sphere"
+                    ],
+                    "impact": "MEDIUM",
+                    "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+                    "likelihood": "HIGH",
+                    "owasp": [
+                        "A01:2021 - Broken Access Control",
+                        "A01:2025 - Broken Access Control"
+                    ],
+                    "references": [
+                        "https://owasp.org/Top10/A01_2021-Broken_Access_Control"
+                    ],
+                    "semgrep.dev": {
+                        "rule": {
+                            "origin": "community",
+                            "path": "python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+                            "r_id": 9532,
+                            "rule_id": "L1Uy1n",
+                            "rv_id": 1263414,
+                            "url": "https://semgrep.dev/playground/r/BjTkZOY/python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+                            "version_id": "BjTkZOY"
+                        }
+                    },
+                    "shortlink": "https://sg.run/eLby",
+                    "source": "https://semgrep.dev/r/python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+                    "subcategory": [
+                        "vuln"
+                    ],
+                    "technology": [
+                        "flask"
+                    ],
+                    "vulnerability_class": [
+                        "Other"
+                    ]
+                },
+                "metavars": {},
+                "severity": "WARNING",
+                "validation_state": "NO_VALIDATOR"
+            },
+            "path": "target/internal.py",
+            "start": {
+                "col": 5,
+                "line": 31,
+                "offset": 882
+            }
+        }
+    ],
+    "skipped_rules": [],
+    "version": "1.86.0"
+}

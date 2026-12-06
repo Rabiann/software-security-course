@@ -7,6 +7,10 @@ from __future__ import annotations
 import json
 import os
 import sys
+from collections import Counter
+
+def finding_counts(report: dict) -> Counter:
+    return Counter(r.get("check_id") for r in report.get("results", []))
 
 
 def load(path: str) -> dict | None:
@@ -18,32 +22,35 @@ def load(path: str) -> dict | None:
         return None
 
 
-def bandit_high(report: dict) -> int:
-    return sum(1 for r in report.get("results", [])
-               if r.get("issue_severity") == "HIGH")
-
-
 def main() -> int:
-    bandit = load("bandit.json")
-    if bandit is None:
-        # Відсутній або пошкоджений звіт означає збій сканера, а не «0 знахідок».
-        # Критерій має відмовляти в разі збою (fail closed): у конвеєрі сканер
-        # запускається з `|| true`, тож інакше його падіння непомітно пропустило б
-        # вразливий код у складання.
-        print("::error::Quality gate: звіт bandit.json відсутній або пошкоджений — складання заблоковано")
+    baseline = load("baseline.json")
+    if baseline is None:
+        print("::error::Quality gate: звіт baseline.json відсутній або пошкоджений — складання заблоковано")
         return 1
-    high = bandit_high(bandit)
-    print(f"Знахідок Bandit рівня HIGH: {high}")
-    # TODO(варіант): реалізувати саме той критерій, що зазначений у завданні
-    # (наприклад, блокувати за появи НОВИХ знахідок відносно базової лінії,
-    # або за вразливої залежності з CVSS >= 7.0, або за секрету в діффі).
-    threshold = int(os.environ.get("MAX_HIGH", "0"))
-    if high > threshold:
-        print(f"::error::Quality gate: {high} знахідок HIGH перевищує поріг {threshold}")
+
+    semgrep = load("semgrep.json")
+    if semgrep is None:
+        print("::error::Quality gate: звіт semgrep.json відсутній або пошкоджений — складання заблоковано")
         return 1
+
+    baseline_counts = finding_counts(baseline)
+    current_counts = finding_counts(semgrep)
+
+    new_or_increased = {}
+    for check_id, count in current_counts.items():
+        base_count = baseline_counts.get(check_id, 0)
+        if count > base_count:
+            new_or_increased[check_id] = (base_count, count)
+
+    for check_id, (base, cur) in new_or_increased.items():
+        print(f"  - {check_id}: було {base}, стало {cur}")
+
+    if new_or_increased:
+        print("::error::Quality gate: виявлено нові знахідки відносно базової лінії")
+        return 1
+
     print("Quality gate: пройдено")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
